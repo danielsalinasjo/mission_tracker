@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ASCENSION — Mission Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:        #0a0c0f;
+    --surface:   #0f1318;
+    --border:    #1e2530;
+    --accent:    #00e5ff;
+    --accent2:   #ff4444;
+    --accent3:   #ffd600;
+    --muted:     #3a4555;
+    --text:      #c8d8e8;
+    --text-dim:  #5a6a7a;
+    --green:     #00e676;
+    --mono:      'Share Tech Mono', monospace;
+    --sans:      'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .header-left p {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    margin-top: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  .xp-badge {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent3);
+    background: rgba(255,214,0,0.07);
+    border: 1px solid rgba(255,214,0,0.2);
+    padding: 6px 14px;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  #menubar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .menu-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .menu-btn:hover { color: var(--accent); border-color: var(--accent); background: rgba(0,229,255,0.05); }
+
+  .menu-btn.primary {
+    color: var(--accent);
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.06);
+  }
+
+  .menu-btn.primary:hover {
+    background: rgba(0,229,255,0.14);
+    border-color: var(--accent);
+  }
+
+  .menu-btn.danger { color: var(--accent2); border-color: rgba(255,68,68,0.3); }
+  .menu-btn.danger:hover { background: rgba(255,68,68,0.08); border-color: var(--accent2); }
+
+  .menu-separator { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+
+  .section { margin-top: 28px; }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .stat-card.red::before  { background: var(--accent2); }
+  .stat-card.gold::before { background: var(--accent3); }
+  .stat-card.green::before { background: var(--green); }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-value span { font-size: 12px; color: var(--text-dim); margin-left: 2px; }
+
+  .stat-bar {
+    margin-top: 8px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .stat-bar-fill.red  { background: var(--accent2); }
+  .stat-bar-fill.gold { background: var(--accent3); }
+  .stat-bar-fill.green { background: var(--green); }
+
+  .daily-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+
+  .daily-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    user-select: none;
+  }
+
+  .daily-card:hover { border-color: var(--muted); }
+  .daily-card.done  { border-color: rgba(0,230,118,0.4); background: rgba(0,230,118,0.04); }
+  .daily-card.fail  { border-color: rgba(255,68,68,0.3); background: rgba(255,68,68,0.03); }
+
+  .daily-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+  .daily-toggle {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--muted);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .daily-card.done .daily-toggle  { border-color: var(--green); color: var(--green); background: rgba(0,230,118,0.1); }
+  .daily-card.fail .daily-toggle  { border-color: var(--accent2); color: var(--accent2); }
+
+  .daily-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .daily-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── BOSS FIGHTS ── */
+  .boss-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .boss-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+
+  .boss-card.active { border-color: rgba(0,229,255,0.3); }
+  .boss-card.locked { opacity: 0.45; }
+
+  .boss-card-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .boss-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .boss-cond { font-size: 12px; color: var(--text-dim); }
+
+  .boss-progress { text-align: right; }
+
+  .boss-pct {
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .boss-pct.red  { color: var(--accent2); }
+  .boss-pct.gold { color: var(--accent3); }
+  .boss-pct.green { color: var(--green); }
+
+  .boss-pct-label { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+
+  .boss-phases {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phase-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s;
+  }
+
+  .phase-row:hover .phase-checkbox { border-color: var(--accent); }
+  .phase-row:hover .phase-label    { color: var(--text); }
+
+  .phase-checkbox {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--muted);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .phase-checkbox.done {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg);
+  }
+
+  .phase-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    flex: 1;
+    transition: color 0.15s;
+  }
+
+  .phase-row.done .phase-label {
+    color: var(--text);
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+  }
+
+  .phase-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .boss-card.locked .phase-row { cursor: not-allowed; }
+
+  /* ── FORGE ── */
+  .forge-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  @media (max-width: 640px) { .forge-track { grid-template-columns: repeat(2, 1fr); } }
+
+  .forge-week {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+  }
+
+  .forge-week-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .forge-session {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 4px;
+    margin: 0 -4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, color 0.15s;
+    border-radius: 3px;
+  }
+
+  .forge-session:last-child { border-bottom: none; }
+
+  .forge-session:hover {
+    background: rgba(0,229,255,0.05);
+    color: var(--text);
+  }
+
+  .forge-session:hover .forge-dot:not(.done) {
+    border-color: var(--accent);
+  }
+
+  .forge-session.done {
+    color: var(--text);
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+  }
+
+  .forge-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .forge-dot.done  { background: var(--green); border-color: var(--green); }
+  .forge-dot.active { border-color: var(--accent); animation: pulse 1.4s infinite; }
+
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.4); } 50% { box-shadow: 0 0 0 4px rgba(0,229,255,0); } }
+
+  /* ── DAY LOG ── */
+  .day-log { display: flex; flex-direction: column; gap: 10px; }
+
+  .day-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .day-num { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+  .day-date { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 2px; }
+  .day-label-tag { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .day-notes { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  .day-xp {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent3);
+    white-space: nowrap;
+  }
+
+  .daily-pips { display: flex; gap: 4px; margin-bottom: 6px; }
+
+  .pip {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+
+  .pip.on  { background: var(--green); }
+  .pip.off { background: var(--accent2); opacity: 0.5; }
+  .pip.unk { background: var(--muted); }
+
+  /* ── HEALTH LAB ── */
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+
+  .lab-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lab-name { font-size: 13px; color: var(--text); font-weight: 600; }
+  .lab-ref { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-family: var(--mono); }
+
+  .lab-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .lab-val.ok       { color: var(--green); }
+  .lab-val.warn     { color: var(--accent3); }
+  .lab-val.high     { color: var(--accent2); }
+  .lab-val.pending  { color: var(--text-dim); font-size: 12px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px;
+    width: 420px;
+    max-width: 95vw;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: none; border: none;
+    color: var(--text-dim); font-size: 18px;
+    cursor: pointer; line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .form-row { margin-bottom: 14px; }
+
+  .form-row label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .form-row input,
+  .form-row textarea,
+  .form-row select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-row input:focus,
+  .form-row textarea:focus,
+  .form-row select:focus { border-color: var(--accent); }
+
+  .form-row textarea { resize: vertical; min-height: 70px; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { font-size: 13px; color: var(--text); }
+
+  .toggle-btns { display: flex; gap: 4px; }
+
+  .tbtn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all 0.12s;
+  }
+
+  .tbtn.yes.active { background: rgba(0,230,118,0.12); border-color: var(--green); color: var(--green); }
+  .tbtn.no.active  { background: rgba(255,68,68,0.1); border-color: var(--accent2); color: var(--accent2); }
+
+  .btn-submit {
+    width: 100%;
+    margin-top: 18px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.4);
+    color: var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-submit:hover { background: rgba(0,229,255,0.18); }
+
+  .io-textarea {
+    width: 100%;
+    height: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 10px;
+    border-radius: 3px;
+    resize: vertical;
+    outline: none;
+  }
+
+  .io-textarea:focus { border-color: var(--accent); }
+
+  .reset-warning {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .reset-warning strong { color: var(--accent2); }
+
+  .btn-danger {
+    width: 100%;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(255,68,68,0.1);
+    border: 1px solid rgba(255,68,68,0.4);
+    color: var(--accent2);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-danger:hover { background: rgba(255,68,68,0.18); }
+
+  #toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 10px 20px;
+    border-radius: 4px;
+    transition: transform 0.3s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  .empty {
+    text-align: center;
+    padding: 32px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  @media print {
+    body { background: white; color: #111; }
+    body::before { display: none; }
+    #menubar { display: none; }
+    .modal-overlay { display: none !important; }
+    #toast { display: none; }
+    .stat-card, .daily-card, .boss-card, .day-entry, .lab-item, .forge-week {
+      border-color: #ccc !important;
+      background: white !important;
+    }
+    .section-title { color: #333 !important; }
+    .section-title::after { background: #ccc !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="header-left">
+      <h1>⚔ PROJECT ASCENSION</h1>
+      <p id="header-sub">PLAYER: — — —  |  RANK: E  |  DAY: 0</p>
+    </div>
+    <div class="xp-badge" id="xp-display">⬡ — XP</div>
+  </header>
+
+  <div id="menubar">
+    <button class="menu-btn primary" onclick="openModal('modal-close-day')">[ CERRAR DÍA ]</button>
+    <div class="menu-separator"></div>
+    <button class="menu-btn" onclick="openModal('modal-import')">⬆ IMPORTAR</button>
+    <button class="menu-btn" onclick="exportData()">⬇ EXPORTAR</button>
+    <div class="menu-separator"></div>
+    <button class="menu-btn" onclick="window.print()">⎙ IMPRIMIR</button>
+    <div class="menu-separator"></div>
+    <button class="menu-btn danger" onclick="openModal('modal-reset')">⚠ RESET</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 PLAYER STATUS</div>
+    <div class="stat-grid">
+      <div class="stat-card red">
+        <div class="stat-label">HP — ENERGÍA</div>
+        <div class="stat-value" id="stat-hp">—<span>/ 100</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill red" id="bar-hp" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MP — FOCO</div>
+        <div class="stat-value" id="stat-mp">—<span>/ 100</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-mp" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">STR — FÍSICO</div>
+        <div class="stat-value" id="stat-str">—<span>/ 100</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill red" id="bar-str" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">INT — TÉCNICO</div>
+        <div class="stat-value" id="stat-int">—<span>/ 100</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-int" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-label">XP TOTAL</div>
+        <div class="stat-value" id="stat-xp">—<span>XP</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill gold" id="bar-xp" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">STREAK</div>
+        <div class="stat-value" id="stat-streak">—<span>días</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⚔️ DAILY QUESTS — HOY</div>
+    <div class="daily-grid" id="daily-grid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏆 BOSS FIGHTS</div>
+    <div class="boss-list" id="boss-list"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🦾 THE FORGE — Semanas</div>
+    <div class="forge-track" id="forge-track"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🩸 BODY LAB</div>
+    <div class="lab-grid" id="lab-grid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📅 HISTORIAL DE DÍAS</div>
+    <div class="day-log" id="day-log"></div>
+  </div>
+
+</div>
+
+<!-- CERRAR DÍA -->
+<div class="modal-overlay" id="modal-close-day">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-close-day')">✕</button>
+    <h2>// CERRAR DÍA</h2>
+
+    <div class="form-row">
+      <label>Energía (1–10)</label>
+      <input type="number" id="cd-energy" min="1" max="10" placeholder="4">
+    </div>
+
+    <div id="cd-dailies">
+      <div class="toggle-row">
+        <span class="toggle-label">#1 Scroll &lt;30min</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="d1" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="d1" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">#2 Micro-dosis</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="d2" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="d2" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">#3 Ritual regreso</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="d3" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="d3" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">#4 Caminar 10min</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="d4" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="d4" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">#5 Agua + Proteína</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="d5" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="d5" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Sesión Forge hoy</span>
+        <div class="toggle-btns">
+          <button class="tbtn yes" data-d="forge" onclick="setToggle(this,'yes')">✓</button>
+          <button class="tbtn no"  data-d="forge" onclick="setToggle(this,'no')">✗</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+      <label>Quest avanzada hoy</label>
+      <input type="text" id="cd-quest" placeholder="ej: Postulé a 3 trabajos">
+    </div>
+
+    <div class="form-row">
+      <label>Notas del día</label>
+      <textarea id="cd-notes" placeholder="Opcional..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>Mañana voy a</label>
+      <input type="text" id="cd-tomorrow" placeholder="ej: Sesión Forge #2">
+    </div>
+
+    <button class="btn-submit" onclick="submitDay()">[ GUARDAR DÍA ]</button>
+  </div>
+</div>
+
+<!-- IMPORTAR -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-import')">✕</button>
+    <h2>// IMPORTAR JSON</h2>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:14px;font-family:var(--mono)">Pega el JSON exportado. Reemplaza todos los datos actuales.</p>
+    <textarea class="io-textarea" id="import-text" placeholder='{ "meta": { ... } }'></textarea>
+    <button class="btn-submit" onclick="importData()">[ CARGAR DATOS ]</button>
+  </div>
+</div>
+
+<!-- RESET -->
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-reset')">✕</button>
+    <h2>// RESET</h2>
+    <p class="reset-warning">
+      Esta acción <strong>borra todos los datos</strong> guardados localmente.<br>
+      El historial de días, XP y progreso se perderán.<br><br>
+      Exporta primero si quieres conservar una copia.
+    </p>
+    <button class="btn-danger" onclick="resetData()">[ CONFIRMAR RESET ]</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DEFAULT_STATE = {
+  meta: {
+    project: "PROJECT ASCENSION",
+    player: "",
+    starting_rank: "E-Rank",
+    created: new Date().toISOString().slice(0,10),
+    last_updated: new Date().toISOString().slice(0,10),
+    total_xp: 0,
+    streak: 0
+  },
+  player_status: { hp: 0, mp: 0, str: 0, int_stat: 0 },
+  boss_fights: [
+    {
+      id:"boss1", name:"El Portal de GitHub",  cond:"3 repos con README visibles",
+      phases:4, done:0, status:"active",
+      phase_list:[
+        { name:"Perfil README", done:false },
+        { name:"Primer repo + README", done:false },
+        { name:"Segundo repo (física)", done:false },
+        { name:"Tercer repo + pin 3", done:false }
+      ]
+    },
+    {
+      id:"boss2", name:"La Entrevista", cond:"1 oferta concreta (híbrido/remoto)",
+      phases:5, done:0, status:"active",
+      phase_list:[
+        { name:"CV refinado por rol", done:false },
+        { name:"Postulaciones iniciadas", done:false },
+        { name:"10 postulaciones bien hechas", done:false },
+        { name:"Primeras entrevistas", done:false },
+        { name:"Negociación + oferta", done:false }
+      ]
+    },
+    {
+      id:"boss3", name:"La Primera Demo", cond:"Juguete de física en pantalla",
+      phases:4, done:0, status:"active",
+      phase_list:[
+        { name:"Vector2 en consola", done:false },
+        { name:"Gravedad + rebote consola", done:false },
+        { name:"Setup Raylib/MonoGame", done:false },
+        { name:"Demo física en pantalla", done:false }
+      ]
+    },
+    {
+      id:"boss4", name:"El Cuerpo Renace", cond:"Dailies auto + training + exámenes",
+      phases:6, done:0, status:"active",
+      phase_list:[
+        { name:"Exámenes laboratorio tomados", done:false },
+        { name:"Diagnóstico + medicación iniciada", done:false },
+        { name:"Control con resultados", done:false },
+        { name:"Plan nutricional", done:false },
+        { name:"Calistenia 10min 2x/semana", done:false },
+        { name:"Rutina 3 días/semana estable", done:false }
+      ]
+    },
+    {
+      id:"secret", name:"Mission Tracker App", cond:"Desbloquear completando Boss #1",
+      phases:1, done:0, status:"locked",
+      phase_list:[ { name:"Construir app propia", done:false } ]
+    }
+  ],
+  forge_sessions: [
+    { week:1, id:1,  task:"Baseline — segundo más grande en lista", done:false },
+    { week:1, id:2,  task:"Invertir string sin Reverse()",           done:false },
+    { week:1, id:3,  task:"FizzBuzz sin return temprano",            done:false },
+    { week:2, id:4,  task:"Stack<T> desde cero",                     done:false },
+    { week:2, id:5,  task:"LinkedList simple",                       done:false },
+    { week:2, id:6,  task:"Refactorizar código viejo",               done:false },
+    { week:3, id:7,  task:"Clase Vector2",                           done:false },
+    { week:3, id:8,  task:"Pelota cayendo gravedad",                 done:false },
+    { week:3, id:9,  task:"Pelota rebotando",                        done:false },
+    { week:4, id:10, task:"Instalar Raylib / MonoGame",              done:false },
+    { week:4, id:11, task:"Círculo con WASD",                        done:false },
+    { week:4, id:12, task:"Gravedad al círculo",                     done:false }
+  ],
+  health_markers: [
+    { name:"LDL",            value:null, unit:"mg/dL",  ref:"<100",      flag:"pending" },
+    { name:"Colesterol Total",value:null,unit:"mg/dL",  ref:"<200",      flag:"pending" },
+    { name:"Triglicéridos",  value:null, unit:"mg/dL",  ref:"<150",      flag:"pending" },
+    { name:"HDL",            value:null, unit:"mg/dL",  ref:">40",       flag:"pending" },
+    { name:"Insulina Basal", value:null, unit:"uUI/mL", ref:"1.9-15",    flag:"pending" },
+    { name:"Glucosa Basal",  value:null, unit:"mg/dL",  ref:"70-99",     flag:"pending" },
+    { name:"Vitamina D",     value:null, unit:"ng/mL",  ref:"30-100",    flag:"pending" },
+    { name:"HbA1c",          value:null, unit:"%",      ref:"<5.7",      flag:"pending" },
+    { name:"TSH",            value:null, unit:"uUI/mL", ref:"0.55-4.78", flag:"pending" },
+    { name:"GPT/ALT",        value:null, unit:"U/L",    ref:"7-40",      flag:"pending" }
+  ],
+  daily_log: []
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('ascension_state');
+    return s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+  } catch(e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  state.meta.last_updated = new Date().toISOString().slice(0,10);
+  localStorage.setItem('ascension_state', JSON.stringify(state));
+}
+
+function render() {
+  const m = state.meta;
+  document.getElementById('header-sub').textContent =
+    `PLAYER: ${m.player || '— — —'}  |  RANK: ${m.starting_rank}  |  DAY: ${state.daily_log.length}`;
+  document.getElementById('xp-display').textContent = `⬡ ${m.total_xp} XP`;
+
+  const ps = state.player_status;
+  setStatCard('hp',  ps.hp  || 0, 100);
+  setStatCard('mp',  ps.mp  || 0, 100);
+  setStatCard('str', ps.str || 0, 100);
+  setStatCard('int', ps.int_stat || 0, 100);
+  setStatCard('xp',  m.total_xp, 1000);
+
+  const streak = calcStreak();
+  document.getElementById('stat-streak').innerHTML = `${streak}<span>días</span>`;
+
+  renderDailies();
+  renderBosses();
+  renderForge();
+  renderLab();
+  renderDayLog();
+}
+
+function setStatCard(id, val, max) {
+  document.getElementById(`stat-${id}`).innerHTML = `${val}<span>/ ${max}</span>`;
+  document.getElementById(`bar-${id}`).style.width = Math.min(100, (val/max)*100) + '%';
+}
+
+const DAILIES_DEF = [
+  { key:'d1', icon:'🛡', name:'El Escudo',      desc:'Scroll <30 min' },
+  { key:'d2', icon:'🧠', name:'Micro-dosis',    desc:'5-10 min de algo tuyo' },
+  { key:'d3', icon:'💚', name:'Ritual Regreso', desc:'2 min pausa antes de entrar' },
+  { key:'d4', icon:'🏃', name:'Paseo Guerrero', desc:'10 min caminar, sin celular' },
+  { key:'d5', icon:'🍎', name:'Agua & Proteína',desc:'1.5L + 1 comida proteína' }
+];
+
+function renderDailies() {
+  const today = todayEntry();
+  const grid = document.getElementById('daily-grid');
+  if (!today) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">// NO HAY ENTRADA PARA HOY — USA [ CERRAR DÍA ] AL FINAL DE LA JORNADA</div>`;
+    return;
+  }
+  grid.innerHTML = DAILIES_DEF.map(d => {
+    const v = today.dailies[d.key];
+    const cls = v === true ? 'done' : v === false ? 'fail' : '';
+    const icon = v === true ? '✓' : v === false ? '✗' : '';
+    return `<div class="daily-card ${cls}">
+      <div class="daily-header">
+        <div class="daily-toggle">${icon}</div>
+        <span class="daily-name">${d.icon} ${d.name}</span>
+      </div>
+      <div class="daily-desc">${d.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── BOSS RENDER WITH PHASE CHECKBOXES ────────────────────────────
+function renderBosses() {
+  const list = document.getElementById('boss-list');
+  list.innerHTML = state.boss_fights.map((b, bossIdx) => {
+    const total = b.phase_list ? b.phase_list.length : b.phases;
+    const done  = b.phase_list ? b.phase_list.filter(p => p.done).length : b.done;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const locked = b.status === 'locked';
+    const pctClass = pct >= 100 ? 'green' : pct >= 50 ? 'gold' : '';
+
+    const phasesHTML = (b.phase_list || []).map((p, phIdx) => {
+      const meta = p.date ? `✓ ${p.date}` : (p.scheduled ? `📅 ${p.scheduled.slice(0,10)}` : '');
+      return `<div class="phase-row ${p.done ? 'done' : ''}" onclick="togglePhase(${bossIdx}, ${phIdx})">
+        <div class="phase-checkbox ${p.done ? 'done' : ''}">${p.done ? '✓' : ''}</div>
+        <span class="phase-label">${p.name}</span>
+        ${meta ? `<span class="phase-meta">${meta}</span>` : ''}
+      </div>`;
+    }).join('');
+
+    return `<div class="boss-card ${locked ? 'locked' : 'active'}">
+      <div class="boss-card-top">
+        <div>
+          <div class="boss-name">${locked ? '🔒 ' : ''}${b.name}</div>
+          <div class="boss-cond">${b.cond}</div>
+        </div>
+        <div class="boss-progress">
+          <div class="boss-pct ${pctClass}">${pct}%</div>
+          <div class="boss-pct-label">${done}/${total} fases</div>
+        </div>
+      </div>
+      ${phasesHTML ? `<div class="boss-phases">${phasesHTML}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function togglePhase(bossIdx, phaseIdx) {
+  const b = state.boss_fights[bossIdx];
+  if (b.status === 'locked') {
+    toast('🔒 BOSS BLOQUEADO');
+    return;
+  }
+  if (!b.phase_list || !b.phase_list[phaseIdx]) return;
+
+  const phase = b.phase_list[phaseIdx];
+  phase.done = !phase.done;
+  if (phase.done && !phase.date) {
+    phase.date = new Date().toISOString().slice(0,10);
+  } else if (!phase.done) {
+    delete phase.date;
+  }
+
+  // sync done count
+  b.done = b.phase_list.filter(p => p.done).length;
+
+  // unlock secret boss when boss1 hits 100%
+  if (b.id === 'boss1' && b.done === b.phases) {
+    const secret = state.boss_fights.find(x => x.id === 'secret');
+    if (secret && secret.status === 'locked') {
+      secret.status = 'active';
+      toast('🎁 BOSS SECRETO DESBLOQUEADO');
+    }
+  }
+
+  saveState();
+  render();
+  if (phase.done) toast(`✓ FASE COMPLETADA — ${phase.name}`);
+}
+
+function renderForge() {
+  const track = document.getElementById('forge-track');
+  const weeks = [1,2,3,4];
+  const weekNames = ['Calistenia','Estructuras','Física','Tu Demo'];
+  track.innerHTML = weeks.map((w,i) => {
+    const sessions = state.forge_sessions.filter(s => s.week === w);
+    const nextPending = sessions.find(s => !s.done)?.id;
+    return `<div class="forge-week">
+      <div class="forge-week-title">W${w} — ${weekNames[i]}</div>
+      ${sessions.map(s => `
+        <div class="forge-session ${s.done ? 'done' : ''}" onclick="toggleForge(${s.id})" title="${s.done ? 'Click para desmarcar' : 'Click para marcar como completada (+30 XP)'}">
+          <div class="forge-dot ${s.done ? 'done' : s.id === nextPending ? 'active' : ''}"></div>
+          <span>${s.task}</span>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function toggleForge(sessionId) {
+  const s = state.forge_sessions.find(x => x.id === sessionId);
+  if (!s) return;
+
+  s.done = !s.done;
+  if (s.done) {
+    s.date = s.date || new Date().toISOString().slice(0,10);
+    state.meta.total_xp += 30;
+    toast(`+30 XP — FORGE S${s.week}/#${s.id} COMPLETADA`);
+  } else {
+    delete s.date;
+    state.meta.total_xp = Math.max(0, state.meta.total_xp - 30);
+    toast(`FORGE S${s.week}/#${s.id} DESMARCADA`);
+  }
+
+  saveState();
+  render();
+}
+
+function renderLab() {
+  const grid = document.getElementById('lab-grid');
+  if (!state.health_markers || state.health_markers.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">// SIN DATOS DE LABORATORIO — IMPORTA DESDE JSON</div>`;
+    return;
+  }
+  grid.innerHTML = state.health_markers.map(m => {
+    const flagClass = { ok:'ok', warn:'warn', high:'high', pending:'pending' }[m.flag] || 'pending';
+    const valDisplay = m.value !== null ? `${m.value} ${m.unit}` : 'pendiente';
+    return `<div class="lab-item">
+      <div><div class="lab-name">${m.name}</div><div class="lab-ref">ref: ${m.ref || m.unit}</div></div>
+      <div class="lab-val ${flagClass}">${valDisplay}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDayLog() {
+  const log = document.getElementById('day-log');
+  if (state.daily_log.length === 0) {
+    log.innerHTML = `<div class="empty">// SIN DÍAS REGISTRADOS AÚN</div>`;
+    return;
+  }
+  log.innerHTML = [...state.daily_log].reverse().map(e => {
+    const pips = ['d1','d2','d3','d4','d5'].map(k => {
+      const v = e.dailies[k];
+      return `<div class="pip ${v === true ? 'on' : v === false ? 'off' : 'unk'}"></div>`;
+    }).join('');
+    const total = ['d1','d2','d3','d4','d5'].filter(k => e.dailies[k] === true).length;
+    const hasDailies = ['d1','d2','d3','d4','d5'].some(k => e.dailies[k] !== null);
+    return `<div class="day-entry">
+      <div>
+        <div class="day-num">DÍA ${e.day_number}</div>
+        <div class="day-date">${e.date}</div>
+      </div>
+      <div>
+        <div class="day-label-tag">${e.label || '—'}</div>
+        ${hasDailies ? `<div class="daily-pips">${pips}</div>` : ''}
+        <div class="day-notes">${e.notes || '—'}</div>
+        ${e.tomorrow ? `<div style="font-size:11px;color:var(--text-dim);margin-top:4px;font-family:var(--mono)">▶ ${e.tomorrow}</div>` : ''}
+      </div>
+      <div>
+        <div class="day-xp">+${e.xp} XP</div>
+        ${hasDailies ? `<div style="font-size:11px;color:var(--text-dim);text-align:right;margin-top:4px">${total}/5 dailies</div>` : ''}
+        ${e.forge ? `<div style="font-size:10px;color:var(--accent);text-align:right;margin-top:4px;font-family:var(--mono)">FORGE ✓</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function todayEntry() {
+  const today = new Date().toISOString().slice(0,10);
+  return state.daily_log.find(e => e.date === today) || null;
+}
+
+function calcStreak() {
+  const log = [...state.daily_log].sort((a,b) => b.date.localeCompare(a.date));
+  let streak = 0;
+  let check = new Date().toISOString().slice(0,10);
+  for (const e of log) {
+    if (e.date === check) {
+      const total = ['d1','d2','d3','d4','d5'].filter(k => e.dailies[k] === true).length;
+      if (total >= 4) {
+        streak++;
+        const d = new Date(check);
+        d.setDate(d.getDate()-1);
+        check = d.toISOString().slice(0,10);
+      } else break;
+    } else break;
+  }
+  return streak;
+}
+
+const _toggleState = {};
+
+function setToggle(btn, val) {
+  const d = btn.dataset.d;
+  _toggleState[d] = val;
+  const parent = btn.closest('.toggle-btns');
+  parent.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function submitDay() {
+  const energy = parseInt(document.getElementById('cd-energy').value) || null;
+  const quest   = document.getElementById('cd-quest').value.trim();
+  const notes   = document.getElementById('cd-notes').value.trim();
+  const tomorrow= document.getElementById('cd-tomorrow').value.trim();
+
+  const dailies = {};
+  ['d1','d2','d3','d4','d5'].forEach(k => {
+    dailies[k] = _toggleState[k] === 'yes' ? true : _toggleState[k] === 'no' ? false : null;
+  });
+  const forge = _toggleState['forge'] === 'yes';
+
+  const total = ['d1','d2','d3','d4','d5'].filter(k => dailies[k] === true).length;
+  let xp = total <= 1 ? 5 : total <= 3 ? 15 : 30;
+  if (total === 5) xp += 10;
+  if (forge) xp += 30;
+
+  const today = new Date().toISOString().slice(0,10);
+  const existing = state.daily_log.findIndex(e => e.date === today);
+
+  const entry = {
+    day_number: existing >= 0 ? state.daily_log[existing].day_number : state.daily_log.length,
+    date: today,
+    label: quest || 'Día registrado',
+    dailies, forge, energy, xp, quest, notes, tomorrow
+  };
+
+  if (existing >= 0) {
+    state.meta.total_xp += xp - state.daily_log[existing].xp;
+    state.daily_log[existing] = entry;
+  } else {
+    state.meta.total_xp += xp;
+    state.daily_log.push(entry);
+  }
+
+  if (energy) state.player_status.hp = Math.min(100, (energy / 10) * 100);
+
+  saveState();
+  render();
+  closeModal('modal-close-day');
+  toast(`+${xp} XP — DÍA ${entry.day_number} REGISTRADO`);
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ascension_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('DATOS EXPORTADOS');
+}
+
+function importData() {
+  try {
+    const text = document.getElementById('import-text').value.trim();
+    state = JSON.parse(text);
+    saveState();
+    render();
+    closeModal('modal-import');
+    toast('DATOS IMPORTADOS ✓');
+  } catch(e) {
+    toast('ERROR: JSON INVÁLIDO');
+  }
+}
+
+function resetData() {
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  render();
+  closeModal('modal-reset');
+  toast('RESET COMPLETO');
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target === el) el.classList.remove('open');
+  });
+});
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+render();
+</script>
+</body>
+</html>
